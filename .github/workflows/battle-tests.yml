@@ -1,0 +1,59 @@
+name: Battle Test CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  battle-tests:
+    name: Battle Tests
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Download OpenSiv3D 0.6.16
+        run: |
+          $zip = "$env:RUNNER_TEMP/sdk.zip"
+          $url = 'https://siv3d.jp/downloads/Siv3D/manual/0.6.16/OpenSiv3D_SDK_0.6.16.zip'
+          curl.exe --fail --location --retry 3 --output $zip $url
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '5819AF501B3589D5BDD8052A97688AF19A854C6A0AF7D7F5BC70AE2A1975FCDD') {
+            throw 'Unexpected OpenSiv3D archive checksum'
+          }
+          tar.exe -xf $zip -C $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "SIV3D_0_6_16=$env:RUNNER_TEMP/OpenSiv3D_SDK_0.6.16" >> $env:GITHUB_ENV
+
+      - name: Build and run battle tests
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio 2022 C++ tools not found' }
+          & "$vs/MSBuild/Current/Bin/MSBuild.exe" RPGBattleSimilation/BattleTests/BattleTests.vcxproj `
+            /p:Configuration=Release /p:Platform=x64 /p:BuildProjectReferences=false `
+            "/p:SolutionDir=$PWD/" /m /v:minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$vs/Common7/IDE/Extensions/TestPlatform/vstest.console.exe" `
+            Intermediate/BattleTests/Release/BattleTests.dll /Platform:x64 `
+            '/Logger:trx;LogFileName=BattleTests.trx' /ResultsDirectory:TestResults
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          [xml]$report = Get-Content -Raw TestResults/BattleTests.trx
+          if ([int]$report.TestRun.ResultSummary.Counters.executed -lt 1) {
+            throw 'No battle tests executed'
+          }
+
+      - name: Save test results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: BattleTestResults
+          path: TestResults/*.trx
