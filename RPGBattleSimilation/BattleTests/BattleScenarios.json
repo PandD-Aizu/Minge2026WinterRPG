@@ -1,0 +1,153 @@
+{
+  "formations": {
+    "training": {
+      "allies": [
+        {
+          "name": "吸血鬼ちゃん",
+          "maxHP": 20,
+          "maxMP": 12,
+          "atk": 10,
+          "def": 0,
+          "speed": 12,
+          "level": 10
+        },
+        {
+          "name": "ふくろう人間",
+          "maxHP": 20,
+          "maxMP": 12,
+          "atk": 10,
+          "def": 0,
+          "speed": 8,
+          "level": 10
+        }
+      ],
+      "enemies": [
+        {
+          "name": "練習相手",
+          "maxHP": 25,
+          "maxMP": 12,
+          "atk": 1,
+          "def": 0,
+          "speed": 1,
+          "level": 1,
+          "status": "麻痺",
+          "duration": 3
+        }
+      ],
+      "stock": {
+        "回復薬": 2
+      }
+    },
+    "poison": {
+      "allies": [
+        {
+          "name": "吸血鬼ちゃん",
+          "maxHP": 20,
+          "maxMP": 12,
+          "atk": 10,
+          "def": 0,
+          "speed": 12,
+          "level": 10,
+          "hp": 1,
+          "status": "毒",
+          "duration": 1
+        },
+        {
+          "name": "ふくろう人間",
+          "maxHP": 20,
+          "maxMP": 12,
+          "atk": 10,
+          "def": 0,
+          "speed": 8,
+          "level": 10,
+          "hp": 1,
+          "status": "毒",
+          "duration": 1
+        }
+      ],
+      "enemies": [
+        {
+          "name": "練習相手",
+          "maxHP": 100,
+          "maxMP": 12,
+          "atk": 1,
+          "def": 0,
+          "speed": 1,
+          "level": 1,
+          "status": "麻痺",
+          "duration": 2
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "通常攻撃で2ターン",
+      "formation": "training",
+      "strategy": "attack",
+      "comboScore": 1,
+      "seed": 42,
+      "maxRounds": 20,
+      "expect": {
+        "outcome": "victory",
+        "round": 2,
+        "hp": [
+          20,
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "name": "合体攻撃で1ターン",
+      "formation": "training",
+      "strategy": "combo",
+      "comboScore": 1,
+      "seed": 42,
+      "maxRounds": 20,
+      "expect": {
+        "outcome": "victory",
+        "round": 1,
+        "hp": [
+          20,
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "name": "レベル差で逃走",
+      "formation": "training",
+      "strategy": "escape",
+      "comboScore": 1,
+      "seed": 42,
+      "maxRounds": 20,
+      "expect": {
+        "outcome": "escaped",
+        "round": 1,
+        "hp": [
+          20,
+          20,
+          25
+        ]
+      }
+    },
+    {
+      "name": "毒で味方全滅",
+      "formation": "poison",
+      "strategy": "attack",
+      "comboScore": 1,
+      "seed": 42,
+      "maxRounds": 20,
+      "expect": {
+        "outcome": "defeat",
+        "round": 1,
+        "hp": [
+          0,
+          0,
+          80
+        ]
+      }
+    }
+  ]
+}

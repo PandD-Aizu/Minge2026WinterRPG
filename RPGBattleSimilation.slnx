@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="RPGBattleSimilation/RPGBattleSimilation.vcxproj" Id="77af07c9-be80-45de-9aee-7f1ea870d8ab" />
+  <Project Path="RPGBattleSimilation/BattleTests/BattleTests.vcxproj" Id="cba9fa39-9b6c-4c0e-a306-e61996ca6e31" />
+</Solution>
